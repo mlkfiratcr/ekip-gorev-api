@@ -11,6 +11,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<WorkloadReportService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
@@ -40,8 +41,24 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
     // Veritabanı yoksa tabloları ve dört kullanıcıyı oluşturur.
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
+    await db.Database.EnsureCreatedAsync();
+
+    // "dotnet run ... -- seed 10000" örnek veriyi ekler ve API'yi başlatmadan çıkar.
+    if (args is ["seed", var countText])
+    {
+        if (!int.TryParse(countText, out var taskCount) || taskCount < 1)
+        {
+            Console.Error.WriteLine("Görev sayısı pozitif bir tam sayı olmalıdır. Örnek: seed 10000");
+            return 1;
+        }
+
+        await SampleDataGenerator.GenerateAsync(db, taskCount, DateTime.UtcNow);
+        Console.WriteLine($"{taskCount} örnek görev eklendi.");
+        return 0;
+    }
 }
 
 app.UseExceptionHandler();
@@ -50,3 +67,4 @@ app.UseMiddleware<CurrentUserMiddleware>();
 app.MapControllers();
 
 await app.RunAsync();
+return 0;
