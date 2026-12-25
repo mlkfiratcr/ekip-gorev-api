@@ -4,6 +4,8 @@ Küçük bir yazılım ekibinin görevlerini takip ettiği REST API. Görevler T
 
 Teknolojiler: C# / .NET 10 Web API, EF Core, SQLite, xUnit. Verdiğim kararlar ve nedenleri: [KARARLAR.md](KARARLAR.md)
 
+Not: .NET'i ilk kez bu projede kullandım.
+
 ## Kurulum
 
 Gerekenler: [Git](https://git-scm.com) ve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Ayrı bir veritabanı kurulumu gerekmez.
