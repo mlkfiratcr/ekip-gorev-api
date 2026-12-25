@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EkipGorev.Api/EkipGorev.Api.csproj" />
+  </Folder>
+</Solution>
