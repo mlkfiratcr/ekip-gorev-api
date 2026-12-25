@@ -80,6 +80,10 @@ Transaction olmasaydı iki istek de 2 aktif görev sayar, ikisi de devam eder ve
 
 Yukarıdaki çözümü yazılı bırakmayıp kodladım ve test ekledim. Sınır, tam da iki kişinin aynı anda çalıştığı durumda bozulabilecek bir kural. Yeni bir kütüphane gerektirmedi. Aynı koruma atanan kişi değiştirilirken ve alt görev eklenirken de var.
 
+## Ek özellik: her yüklemede otomatik test
+
+`.github/workflows/test.yml`, her push işleminde projeyi GitHub'ın boş bir makinesinde indirip derliyor ve testleri çalıştırıyor. Projenin temiz bir bilgisayarda README'deki komutlarla kurulabildiğini ve iş kurallarının bozulmadığını her değişiklikte görmek için ekledim.
+
 ## Belgede belirtilmeyen durumlar
 
 - **Tamamlanmış göreve alt görev eklenemez.** Aksi halde Done bir görevin açık alt görevi olurdu.
