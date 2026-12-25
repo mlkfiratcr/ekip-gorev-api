@@ -1,0 +1,103 @@
+# İstekler boş veritabanıyla, yukarıdan aşağıya sırayla çalıştırılacak şekilde yazıldı.
+# Kullanıcılar: 1 Ayşe (yönetici), 2 Mehmet, 3 Zeynep, 4 Can
+
+@host = http://localhost:5080
+
+### Kullanıcılar
+GET {{host}}/api/users
+X-User-Id: 1
+
+### Kullanıcı belirtilmemiş: 401
+GET {{host}}/api/users
+
+### Mehmet'e görev oluştur (Id: 1)
+POST {{host}}/api/tasks
+X-User-Id: 1
+Content-Type: application/json
+
+{
+  "title": "Giriş sayfasını hazırla",
+  "description": "İlk sürüm",
+  "assigneeId": 2,
+  "priority": "High",
+  "dueDate": "2027-01-15"
+}
+
+### Alt görev ekle (Id: 1)
+POST {{host}}/api/tasks/1/subtasks
+X-User-Id: 2
+Content-Type: application/json
+
+{ "title": "Tasarımı kontrol et" }
+
+### 1. kural: ToDo durumundan doğrudan Done yapılamaz: 409
+PUT {{host}}/api/tasks/1/status
+X-User-Id: 2
+Content-Type: application/json
+
+{ "status": "Done" }
+
+### 4. kural: Zeynep, Mehmet'in görevini ilerletemez: 403
+PUT {{host}}/api/tasks/1/status
+X-User-Id: 3
+Content-Type: application/json
+
+{ "status": "InProgress" }
+
+### Mehmet görevini başlatır
+PUT {{host}}/api/tasks/1/status
+X-User-Id: 2
+Content-Type: application/json
+
+{ "status": "InProgress" }
+
+### 2. kural: alt görev bitmeden Done yapılamaz: 409
+PUT {{host}}/api/tasks/1/status
+X-User-Id: 2
+Content-Type: application/json
+
+{ "status": "Done" }
+
+### Alt görevi tamamla
+PUT {{host}}/api/tasks/1/subtasks/1/complete
+X-User-Id: 2
+
+### Yönetici görevi bitirir
+PUT {{host}}/api/tasks/1/status
+X-User-Id: 1
+Content-Type: application/json
+
+{ "status": "Done" }
+
+### 5. kural: durum geçmişi
+GET {{host}}/api/tasks/1/history
+X-User-Id: 1
+
+### Görevi görüntüle
+GET {{host}}/api/tasks/1
+X-User-Id: 1
+
+### Görevi güncelle
+PUT {{host}}/api/tasks/1
+X-User-Id: 1
+Content-Type: application/json
+
+{
+  "title": "Giriş sayfası",
+  "description": "Başlık kısaltıldı",
+  "assigneeId": 2,
+  "priority": "Medium",
+  "dueDate": "2027-01-20"
+}
+
+### Liste: sayfalama ve filtre
+GET {{host}}/api/tasks?status=Done&assigneeId=2&page=1&pageSize=10
+X-User-Id: 1
+
+### İş yükü raporu
+GET {{host}}/api/reports/workload
+X-User-Id: 1
+
+### Görevi sil
+DELETE {{host}}/api/tasks/1
+X-User-Id: 1
